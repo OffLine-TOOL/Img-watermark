@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أداة إضافة علامة مائية</title>
+<style>
+:root{
+  --paper:#f6f3ec;--ink:#2b2620;--ink-soft:#6b6357;--line:#dcd5c6;
+  --accent:#b5572b;--accent-deep:#8c4220;--card:#fffdf8;--good:#3f6b4f;--bad:#a8412e;
+}
+html.dark{
+  --paper:#1a1714;--ink:#e8e0d4;--ink-soft:#9e9286;--line:#3a3530;
+  --accent:#d4714a;--accent-deep:#b5572b;--card:#22201c;--good:#4e8a63;--bad:#c0503d;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;}
+body{background:var(--paper);color:var(--ink);font-family:"Tahoma","Segoe UI",sans-serif;min-height:100vh;padding:32px 16px 80px;transition:background .25s,color .25s;}
+#darkToggle{position:fixed;top:14px;left:14px;z-index:999;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink);transition:background .2s,color .2s,border-color .2s;box-shadow:0 2px 8px rgba(0,0,0,.12);}
+#darkToggle:hover{background:var(--line);}
+.wrap{max-width:960px;margin:0 auto;}
+header{margin-bottom:28px;text-align:center;}
+.eyebrow{font-size:13px;letter-spacing:.04em;color:var(--accent-deep);font-weight:700;margin-bottom:6px;}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,5vw,38px);margin:0 0 8px;font-weight:700;}
+.sub{color:var(--ink-soft);font-size:15px;line-height:1.6;max-width:600px;margin:0 auto;}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:20px;transition:background .25s,border-color .25s;}
+.panel h2{font-size:15px;margin:0 0 14px;color:var(--ink);display:flex;align-items:center;gap:8px;}
+.panel h2 .tag{font-size:11px;background:var(--accent);color:#fff;border-radius:999px;padding:2px 9px;font-weight:700;}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:34px 16px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;color:var(--ink-soft);}
+.drop:hover,.drop.over{border-color:var(--accent);background:#fbf0e8;}
+html.dark .drop:hover,html.dark .drop.over{background:#2a201a;}
+.drop strong{color:var(--ink);}
+.drop input{display:none;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:560px){.grid{grid-template-columns:1fr;}}
+label.field{display:block;font-size:13px;color:var(--ink-soft);margin-bottom:6px;font-weight:600;}
+select,textarea,input[type="text"]{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--card);color:var(--ink);font-size:14px;width:100%;transition:background .25s,color .25s,border-color .25s;font-family:inherit;}
+textarea{resize:vertical;min-height:54px;}
+input[type="color"]{width:42px;height:32px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--card);cursor:pointer;}
+input[type="range"]{flex:1;accent-color:var(--accent);}
+input[type="number"]{width:64px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:14px;text-align:center;background:var(--card);color:var(--ink);transition:background .25s,color .25s,border-color .25s;}
+.row{display:flex;align-items:center;gap:10px;}
+.unit{font-size:13px;color:var(--ink-soft);min-width:30px;}
+.tabs{display:flex;gap:8px;margin-bottom:16px;}
+.tab-btn{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);border-radius:10px;padding:10px;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;}
+.tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;}
+button.btn{border:none;border-radius:10px;padding:11px 20px;font-size:14px;font-weight:700;cursor:pointer;transition:transform .08s,opacity .15s;}
+button.btn:active{transform:scale(.97);}
+button.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover:not(:disabled){background:var(--accent-deep);}
+.btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line);}
+.btn-ghost:hover:not(:disabled){border-color:var(--ink-soft);color:var(--ink);}
+.btn-dl{background:var(--ink);color:#fff;}
+.btn-dl:hover:not(:disabled){background:#1b1712;}
+.status-line{font-size:13px;color:var(--ink-soft);margin-top:12px;min-height:18px;}
+.file-info{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);margin-top:12px;}
+.file-icon{width:42px;height:42px;background:var(--card);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;overflow:hidden;}
+.file-icon img{width:100%;height:100%;object-fit:cover;}
+.file-name{flex:1;font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.file-meta{font-size:12px;color:var(--ink-soft);}
+.progress-bar{height:8px;background:var(--line);border-radius:4px;margin-top:12px;overflow:hidden;display:none;}
+.progress-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .2s;width:0%;}
+.note{font-size:12px;color:var(--ink-soft);margin-top:8px;padding:8px 12px;background:var(--paper);border-radius:8px;border-right:3px solid var(--accent);transition:background .25s;}
+footer{text-align:center;color:var(--ink-soft);font-size:12px;margin-top:30px;}
+.preview-wrap{margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:none;background:repeating-conic-gradient(#ddd 0% 25%, #eee 0% 50%) 0/20px 20px;}
+html.dark .preview-wrap{background:repeating-conic-gradient(#2a2a2a 0% 25%, #1f1f1f 0% 50%) 0/20px 20px;}
+.preview-wrap canvas{width:100%;height:auto;display:block;}
+.field-disabled{opacity:.4;pointer-events:none;}
+</style>
+</head>
+<body>
+<button id="darkToggle" onclick="toggleDark()" title="تبديل الوضع الليلي">🌙 ليلي</button>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">أداة محلية — تعمل داخل المتصفح فقط</div>
+    <h1>إضافة علامة مائية</h1>
+    <p class="sub">ارفع صورة وأضف عليها علامة مائية — إما نصًا تكتبه أو صورة شعار ترفعها — مع التحكّم الكامل في درجة الشفافية حتى لا تعيق وضوح المحتوى الأصلي. لا يُرفع أي ملف إلى الإنترنت — كل شيء في جهازك.</p>
+  </header>
+
+  <div class="panel">
+    <h2><span class="tag">١</span> ارفع الصورة الأساسية</h2>
+    <div class="drop" id="drop">
+      <strong>اسحب الصورة هنا</strong> أو اضغط للاختيار
+      <div style="margin-top:6px;font-size:12px;">JPG · PNG · WEBP</div>
+      <input type="file" id="fileInput" accept="image/*">
+    </div>
+    <div id="fileInfo" style="display:none;" class="file-info">
+      <div class="file-icon" id="fileIcon">🖼️</div>
+      <div>
+        <div class="file-name" id="fileName"></div>
+        <div class="file-meta" id="fileMeta"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="settingsPanel" style="display:none;">
+    <h2><span class="tag">٢</span> نوع العلامة المائية</h2>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabText" data-mode="text">🔤 نص</button>
+      <button class="tab-btn" id="tabImage" data-mode="image">🖼 صورة / شعار</button>
+    </div>
+
+    <!-- Text watermark settings -->
+    <div id="textSettings">
+      <label class="field">نص العلامة المائية</label>
+      <textarea id="wmText" placeholder="مثال: نموذج — غير قابل للنشر">© نموذج</textarea>
+      <div class="grid" style="margin-top:14px;">
+        <div>
+          <label class="field">لون النص</label>
+          <div class="row">
+            <input type="color" id="wmTextColor" value="#ffffff">
+            <span class="unit" id="wmTextColorLabel">#ffffff</span>
+          </div>
+        </div>
+        <div>
+          <label class="field">الخط</label>
+          <select id="wmFont">
+            <option value="Tahoma, 'Segoe UI', sans-serif">Tahoma</option>
+            <option value="Georgia, 'Times New Roman', serif">Georgia</option>
+            <option value="Arial, sans-serif">Arial</option>
+            <option value="'Courier New', monospace">Courier New</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px;">
+        <input type="checkbox" id="wmBold" checked>
+        <label for="wmBold" style="font-size:13px;color:var(--ink-soft);">خط عريض (Bold)</label>
+      </div>
+    </div>
+
+    <!-- Image watermark settings -->
+    <div id="imageSettings" style="display:none;">
+      <label class="field">ارفع صورة العلامة المائية / الشعار</label>
+      <div class="drop" id="wmDrop" style="padding:20px 16px;">
+        <strong>اسحب صورة الشعار هنا</strong> أو اضغط للاختيار
+        <div style="margin-top:6px;font-size:12px;">يفضّل صورة PNG بخلفية شفافة</div>
+        <input type="file" id="wmFileInput" accept="image/*">
+      </div>
+      <div id="wmFileInfo" style="display:none;" class="file-info">
+        <div class="file-icon" id="wmFileIcon">🖼️</div>
+        <div>
+          <div class="file-name" id="wmFileName"></div>
+          <div class="file-meta" id="wmFileMeta"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px;">
+      <div class="grid">
+        <div>
+          <label class="field">نمط التكرار</label>
+          <select id="wmPattern">
+            <option value="tile">تكرار متجانب على كامل الصورة (يحفظ الوضوح)</option>
+            <option value="single">مرة واحدة فقط</option>
+          </select>
+        </div>
+        <div id="positionWrap">
+          <label class="field">الموضع (عند اختيار "مرة واحدة")</label>
+          <select id="wmPosition">
+            <option value="center">الوسط</option>
+            <option value="top-right">أعلى اليمين</option>
+            <option value="top-left">أعلى اليسار</option>
+            <option value="bottom-right">أسفل اليمين</option>
+            <option value="bottom-left">أسفل اليسار</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:14px;">
+        <div>
+          <label class="field">درجة الشفافية (الوضوح)</label>
+          <div class="row">
+            <input type="range" id="wmOpacity" min="3" max="100" value="18" step="1">
+            <input type="number" id="wmOpacityNum" min="3" max="100" value="18" style="width:56px;">
+            <span class="unit">%</span>
+          </div>
+          <div style="font-size:11px;color:var(--ink-soft);margin-top:4px;">قيمة منخفضة = علامة خفيفة لا تعيق القراءة، قيمة مرتفعة = علامة أوضح وأكثر بروزًا.</div>
+        </div>
+        <div>
+          <label class="field">الحجم / المقياس</label>
+          <div class="row">
+            <input type="range" id="wmScale" min="5" max="60" value="18" step="1">
+            <input type="number" id="wmScaleNum" min="5" max="60" value="18" style="width:56px;">
+            <span class="unit">%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:14px;">
+        <div>
+          <label class="field">دوران العلامة (للنمط المتكرر)</label>
+          <div class="row">
+            <input type="range" id="wmRotate" min="-90" max="90" value="-30" step="1">
+            <input type="number" id="wmRotateNum" min="-90" max="90" value="-30" style="width:56px;">
+            <span class="unit">°</span>
+          </div>
+        </div>
+        <div id="spacingWrap">
+          <label class="field">التباعد بين التكرارات</label>
+          <div class="row">
+            <input type="range" id="wmSpacing" min="0" max="100" value="40" step="1">
+            <input type="number" id="wmSpacingNum" min="0" max="100" value="40" style="width:56px;">
+            <span class="unit">%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note">يُنصح بإبقاء الشفافية بين ١٠٪ و٢٥٪ عند تغطية كامل الصورة بنمط متكرر، حتى تبقى التفاصيل الأصلية واضحة للعين.</div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="applyBtn" disabled>✨ تطبيق العلامة المائية</button>
+      <button class="btn btn-ghost" id="clearBtn">مسح</button>
+    </div>
+    <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="status-line" id="statusLine">اضبط الإعدادات ثم اضغط تطبيق.</div>
+  </div>
+
+  <div class="panel" id="resultPanel" style="display:none;">
+    <h2><span class="tag">٣</span> المعاينة والتنزيل</h2>
+    <div class="preview-wrap" id="previewWrap">
+      <canvas id="previewCanvas"></canvas>
+    </div>
+    <div class="grid" style="margin-top:14px;">
+      <div>
+        <label class="field">صيغة التنزيل</label>
+        <select id="downloadFormat">
+          <option value="png">PNG (يحافظ على الشفافية)</option>
+          <option value="jpeg">JPG (حجم أصغر)</option>
+        </select>
+      </div>
+      <div id="jpgQualityWrap" style="display:none;">
+        <label class="field">جودة JPG</label>
+        <div class="row">
+          <input type="range" id="jpgQuality" min="50" max="100" value="92" step="1">
+          <input type="number" id="jpgQualityNum" min="50" max="100" value="92" style="width:56px;">
+          <span class="unit">%</span>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-dl" id="downloadBtn">⬇ تنزيل الصورة</button>
+    </div>
+  </div>
+
+  <footer>تتم كل المعالجة محليًا داخل متصفحك — لا اتصال بأي خادم.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var state = {
+  baseFile: null, baseImg: null,
+  wmImgFile: null, wmImg: null,
+  mode: "text",
+  outCanvas: null
+};
+
+var els = {
+  drop: document.getElementById("drop"),
+  input: document.getElementById("fileInput"),
+  fileInfo: document.getElementById("fileInfo"),
+  fileIcon: document.getElementById("fileIcon"),
+  fileName: document.getElementById("fileName"),
+  fileMeta: document.getElementById("fileMeta"),
+  settingsPanel: document.getElementById("settingsPanel"),
+  resultPanel: document.getElementById("resultPanel"),
+
+  tabText: document.getElementById("tabText"),
+  tabImage: document.getElementById("tabImage"),
+  textSettings: document.getElementById("textSettings"),
+  imageSettings: document.getElementById("imageSettings"),
+
+  wmText: document.getElementById("wmText"),
+  wmTextColor: document.getElementById("wmTextColor"),
+  wmTextColorLabel: document.getElementById("wmTextColorLabel"),
+  wmFont: document.getElementById("wmFont"),
+  wmBold: document.getElementById("wmBold"),
+
+  wmDrop: document.getElementById("wmDrop"),
+  wmFileInput: document.getElementById("wmFileInput"),
+  wmFileInfo: document.getElementById("wmFileInfo"),
+  wmFileIcon: document.getElementById("wmFileIcon"),
+  wmFileName: document.getElementById("wmFileName"),
+  wmFileMeta: document.getElementById("wmFileMeta"),
+
+  wmPattern: document.getElementById("wmPattern"),
+  positionWrap: document.getElementById("positionWrap"),
+  wmPosition: document.getElementById("wmPosition"),
+  spacingWrap: document.getElementById("spacingWrap"),
+
+  wmOpacity: document.getElementById("wmOpacity"),
+  wmOpacityNum: document.getElementById("wmOpacityNum"),
+  wmScale: document.getElementById("wmScale"),
+  wmScaleNum: document.getElementById("wmScaleNum"),
+  wmRotate: document.getElementById("wmRotate"),
+  wmRotateNum: document.getElementById("wmRotateNum"),
+  wmSpacing: document.getElementById("wmSpacing"),
+  wmSpacingNum: document.getElementById("wmSpacingNum"),
+
+  applyBtn: document.getElementById("applyBtn"),
+  clearBtn: document.getElementById("clearBtn"),
+  progressBar: document.getElementById("progressBar"),
+  progressFill: document.getElementById("progressFill"),
+  statusLine: document.getElementById("statusLine"),
+
+  previewWrap: document.getElementById("previewWrap"),
+  previewCanvas: document.getElementById("previewCanvas"),
+  downloadFormat: document.getElementById("downloadFormat"),
+  jpgQualityWrap: document.getElementById("jpgQualityWrap"),
+  jpgQuality: document.getElementById("jpgQuality"),
+  jpgQualityNum: document.getElementById("jpgQualityNum"),
+  downloadBtn: document.getElementById("downloadBtn")
+};
+
+function setStatus(msg){ els.statusLine.textContent = msg; }
+function setProgress(p){
+  els.progressBar.style.display = "block";
+  els.progressFill.style.width = Math.min(100, Math.round(p)) + "%";
+}
+function fmtBytes(n){
+  if(!n) return "0 B";
+  var u = ["B","KB","MB","GB"], i = Math.floor(Math.log(n)/Math.log(1024));
+  return (n/Math.pow(1024,i)).toFixed(1) + " " + u[i];
+}
+
+function loadImageFile(file){
+  return new Promise(function(resolve, reject){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){ resolve(img); };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ---- Base image upload ----
+function loadBaseFile(file){
+  if(!file || !/^image\//.test(file.type)){ setStatus("الرجاء اختيار ملف صورة صالح."); return; }
+  state.baseFile = file;
+  els.fileInfo.style.display = "flex";
+  els.fileName.textContent = file.name;
+  els.fileMeta.textContent = "جارٍ التحميل…";
+  els.settingsPanel.style.display = "block";
+  els.resultPanel.style.display = "none";
+  els.applyBtn.disabled = true;
+  setStatus("جارٍ تحميل الصورة…");
+
+  loadImageFile(file).then(function(img){
+    state.baseImg = img;
+    els.fileIcon.innerHTML = '<img src="' + img.src + '">';
+    els.fileMeta.textContent = fmtBytes(file.size) + " · " + img.naturalWidth + "×" + img.naturalHeight + " px";
+    updateApplyEnabled();
+    setStatus("الصورة جاهزة — اضبط إعدادات العلامة المائية ثم اضغط تطبيق.");
+  }).catch(function(){
+    setStatus("تعذّر قراءة الصورة.");
+  });
+}
+
+// ---- Watermark image upload ----
+function loadWmFile(file){
+  if(!file || !/^image\//.test(file.type)){ setStatus("الرجاء اختيار ملف صورة صالح للشعار."); return; }
+  state.wmImgFile = file;
+  els.wmFileInfo.style.display = "flex";
+  els.wmFileName.textContent = file.name;
+  els.wmFileMeta.textContent = "جارٍ التحميل…";
+
+  loadImageFile(file).then(function(img){
+    state.wmImg = img;
+    els.wmFileIcon.innerHTML = '<img src="' + img.src + '">';
+    els.wmFileMeta.textContent = fmtBytes(file.size) + " · " + img.naturalWidth + "×" + img.naturalHeight + " px";
+    updateApplyEnabled();
+  }).catch(function(){
+    setStatus("تعذّر قراءة صورة الشعار.");
+  });
+}
+
+function updateApplyEnabled(){
+  if(!state.baseImg){ els.applyBtn.disabled = true; return; }
+  if(state.mode === "image" && !state.wmImg){ els.applyBtn.disabled = true; return; }
+  els.applyBtn.disabled = false;
+}
+
+// ---- Tabs ----
+function setMode(mode){
+  state.mode = mode;
+  els.tabText.classList.toggle("active", mode === "text");
+  els.tabImage.classList.toggle("active", mode === "image");
+  els.textSettings.style.display = mode === "text" ? "" : "none";
+  els.imageSettings.style.display = mode === "image" ? "" : "none";
+  updateApplyEnabled();
+}
+els.tabText.addEventListener("click", function(){ setMode("text"); });
+els.tabImage.addEventListener("click", function(){ setMode("image"); });
+
+// ---- Pattern toggle (single vs tile) ----
+function updatePatternUI(){
+  var isTile = els.wmPattern.value === "tile";
+  els.positionWrap.classList.toggle("field-disabled", isTile);
+  els.spacingWrap.classList.toggle("field-disabled", !isTile);
+}
+els.wmPattern.addEventListener("change", updatePatternUI);
+updatePatternUI();
+
+// ---- Linked range/number inputs ----
+function linkRange(rangeEl, numEl){
+  rangeEl.addEventListener("input", function(){ numEl.value = this.value; });
+  numEl.addEventListener("input", function(){
+    var v = Math.min(parseInt(rangeEl.max), Math.max(parseInt(rangeEl.min), parseInt(this.value)||0));
+    rangeEl.value = v; this.value = v;
+  });
+}
+linkRange(els.wmOpacity, els.wmOpacityNum);
+linkRange(els.wmScale, els.wmScaleNum);
+linkRange(els.wmRotate, els.wmRotateNum);
+linkRange(els.wmSpacing, els.wmSpacingNum);
+linkRange(els.jpgQuality, els.jpgQualityNum);
+
+els.wmTextColor.addEventListener("input", function(){ els.wmTextColorLabel.textContent = this.value; });
+
+els.downloadFormat.addEventListener("change", function(){
+  els.jpgQualityWrap.style.display = this.value === "jpeg" ? "" : "none";
+});
+
+// ---- Core watermark rendering ----
+function hexToRgb(hex){
+  var m = hex.replace("#","");
+  return {
+    r: parseInt(m.substring(0,2),16),
+    g: parseInt(m.substring(2,4),16),
+    b: parseInt(m.substring(4,6),16)
+  };
+}
+
+function applyWatermark(){
+  var baseImg = state.baseImg;
+  var canvas = document.createElement("canvas");
+  canvas.width = baseImg.naturalWidth;
+  canvas.height = baseImg.naturalHeight;
+  var ctx = canvas.getContext("2d");
+  ctx.drawImage(baseImg, 0, 0);
+
+  var opacity = Math.max(3, Math.min(100, parseInt(els.wmOpacityNum.value)||18)) / 100;
+  var scalePct = Math.max(5, Math.min(60, parseInt(els.wmScaleNum.value)||18)) / 100;
+  var rotateDeg = Math.max(-90, Math.min(90, parseInt(els.wmRotateNum.value)||0));
+  var pattern = els.wmPattern.value;
+  var spacingPct = Math.max(0, Math.min(100, parseInt(els.wmSpacingNum.value)||40)) / 100;
+  var minDim = Math.min(canvas.width, canvas.height);
+
+  ctx.save();
+  ctx.globalAlpha = opacity;
+
+  if(state.mode === "text"){
+    var text = (els.wmText.value || "").trim();
+    if(!text) text = "© نموذج";
+    var fontFamily = els.wmFont.value;
+    var bold = els.wmBold.checked ? "bold " : "";
+    var fontSize = Math.max(10, Math.round(minDim * scalePct * 0.5));
+    ctx.font = bold + fontSize + "px " + fontFamily;
+    ctx.fillStyle = els.wmTextColor.value;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    if(pattern === "tile"){
+      var metrics = ctx.measureText(text);
+      var cellW = Math.max(metrics.width, fontSize) * (1 + spacingPct);
+      var cellH = fontSize * (1.6 + spacingPct);
+      var diag = Math.sqrt(canvas.width*canvas.width + canvas.height*canvas.height);
+      var cols = Math.ceil(diag / cellW) + 2;
+      var rows = Math.ceil(diag / cellH) + 2;
+
+      ctx.translate(canvas.width/2, canvas.height/2);
+      ctx.rotate(rotateDeg * Math.PI / 180);
+      var startX = -cols/2 * cellW;
+      var startY = -rows/2 * cellH;
+      for(var r = 0; r < rows; r++){
+        for(var c = 0; c < cols; c++){
+          var x = startX + c * cellW;
+          var y = startY + r * cellH;
+          ctx.fillText(text, x, y);
+        }
+      }
+    } else {
+      var pos = els.wmPosition.value;
+      var pad = minDim * 0.04;
+      var px, py;
+      ctx.textAlign = pos.indexOf("right") >= 0 ? "right" : pos.indexOf("left") >= 0 ? "left" : "center";
+      px = pos.indexOf("right") >= 0 ? canvas.width - pad
+         : pos.indexOf("left") >= 0 ? pad
+         : canvas.width/2;
+      py = pos.indexOf("top") >= 0 ? pad + fontSize/2
+         : pos.indexOf("bottom") >= 0 ? canvas.height - pad - fontSize/2
+         : canvas.height/2;
+      ctx.translate(px, py);
+      ctx.rotate(rotateDeg * Math.PI / 180);
+      ctx.fillText(text, 0, 0);
+    }
+  } else {
+    var wmImg = state.wmImg;
+    var wmW = minDim * scalePct;
+    var wmH = wmW * (wmImg.naturalHeight / wmImg.naturalWidth);
+
+    if(pattern === "tile"){
+      var cellW2 = wmW * (1 + spacingPct);
+      var cellH2 = wmH * (1 + spacingPct) + wmH * 0.3;
+      var diag2 = Math.sqrt(canvas.width*canvas.width + canvas.height*canvas.height);
+      var cols2 = Math.ceil(diag2 / cellW2) + 2;
+      var rows2 = Math.ceil(diag2 / cellH2) + 2;
+
+      ctx.translate(canvas.width/2, canvas.height/2);
+      ctx.rotate(rotateDeg * Math.PI / 180);
+      var startX2 = -cols2/2 * cellW2;
+      var startY2 = -rows2/2 * cellH2;
+      for(var r2 = 0; r2 < rows2; r2++){
+        for(var c2 = 0; c2 < cols2; c2++){
+          var x2 = startX2 + c2 * cellW2;
+          var y2 = startY2 + r2 * cellH2;
+          ctx.drawImage(wmImg, x2 - wmW/2, y2 - wmH/2, wmW, wmH);
+        }
+      }
+    } else {
+      var pos2 = els.wmPosition.value;
+      var pad2 = minDim * 0.04;
+      var px2, py2;
+      px2 = pos2.indexOf("right") >= 0 ? canvas.width - pad2 - wmW
+          : pos2.indexOf("left") >= 0 ? pad2
+          : (canvas.width - wmW)/2;
+      py2 = pos2.indexOf("top") >= 0 ? pad2
+          : pos2.indexOf("bottom") >= 0 ? canvas.height - pad2 - wmH
+          : (canvas.height - wmH)/2;
+      ctx.translate(px2 + wmW/2, py2 + wmH/2);
+      ctx.rotate(rotateDeg * Math.PI / 180);
+      ctx.drawImage(wmImg, -wmW/2, -wmH/2, wmW, wmH);
+    }
+  }
+
+  ctx.restore();
+  return canvas;
+}
+
+els.applyBtn.addEventListener("click", function(){
+  if(!state.baseImg) return;
+  if(state.mode === "image" && !state.wmImg){ setStatus("ارفع صورة العلامة المائية أولاً."); return; }
+  setStatus("جارٍ تطبيق العلامة المائية…");
+  setProgress(40);
+
+  setTimeout(function(){
+    try{
+      var canvas = applyWatermark();
+      state.outCanvas = canvas;
+
+      var pctx = els.previewCanvas.getContext("2d");
+      els.previewCanvas.width = canvas.width;
+      els.previewCanvas.height = canvas.height;
+      pctx.drawImage(canvas, 0, 0);
+
+      els.previewWrap.style.display = "block";
+      els.resultPanel.style.display = "block";
+      setProgress(100);
+      setStatus("تم تطبيق العلامة المائية ✓ — يمكنك تنزيل الصورة الآن.");
+    }catch(err){
+      console.error(err);
+      setStatus("خطأ: " + (err && err.message ? err.message : "فشل التطبيق"));
+    }
+  }, 30);
+});
+
+els.downloadBtn.addEventListener("click", function(){
+  if(!state.outCanvas) return;
+  var fmt = els.downloadFormat.value;
+  var mimeType = fmt === "jpeg" ? "image/jpeg" : "image/png";
+  var ext = fmt === "jpeg" ? "jpg" : "png";
+  var quality = parseInt(els.jpgQualityNum.value) / 100;
+
+  var canvas = state.outCanvas;
+  if(fmt === "jpeg"){
+    // Flatten transparency on white for JPEG
+    var flat = document.createElement("canvas");
+    flat.width = canvas.width; flat.height = canvas.height;
+    var fctx = flat.getContext("2d");
+    fctx.fillStyle = "#ffffff";
+    fctx.fillRect(0,0,flat.width,flat.height);
+    fctx.drawImage(canvas, 0, 0);
+    canvas = flat;
+  }
+
+  var dataUrl = canvas.toDataURL(mimeType, fmt === "jpeg" ? quality : undefined);
+  var a = document.createElement("a");
+  a.href = dataUrl;
+  var baseName = state.baseFile ? state.baseFile.name.replace(/\.[^.]+$/,"") : "image";
+  a.download = baseName + "_علامة_مائية." + ext;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setStatus("تم تنزيل الصورة بنجاح ✓");
+});
+
+function clearAll(){
+  state = { baseFile: null, baseImg: null, wmImgFile: null, wmImg: null, mode: state.mode, outCanvas: null };
+  els.fileInfo.style.display = "none";
+  els.wmFileInfo.style.display = "none";
+  els.settingsPanel.style.display = "none";
+  els.resultPanel.style.display = "none";
+  els.previewWrap.style.display = "none";
+  els.input.value = "";
+  els.wmFileInput.value = "";
+  setProgress(0);
+  els.progressBar.style.display = "none";
+  setStatus("اضبط الإعدادات ثم اضغط تطبيق.");
+}
+
+// ---- Drag & drop wiring ----
+els.drop.addEventListener("click", function(){ els.input.click(); });
+els.input.addEventListener("change", function(){
+  if(els.input.files[0]) loadBaseFile(els.input.files[0]);
+  els.input.value = "";
+});
+["dragenter","dragover"].forEach(function(ev){
+  els.drop.addEventListener(ev, function(e){ e.preventDefault(); els.drop.classList.add("over"); });
+});
+["dragleave","drop"].forEach(function(ev){
+  els.drop.addEventListener(ev, function(e){ e.preventDefault(); els.drop.classList.remove("over"); });
+});
+els.drop.addEventListener("drop", function(e){
+  if(e.dataTransfer && e.dataTransfer.files[0]) loadBaseFile(e.dataTransfer.files[0]);
+});
+
+els.wmDrop.addEventListener("click", function(){ els.wmFileInput.click(); });
+els.wmFileInput.addEventListener("change", function(){
+  if(els.wmFileInput.files[0]) loadWmFile(els.wmFileInput.files[0]);
+  els.wmFileInput.value = "";
+});
+["dragenter","dragover"].forEach(function(ev){
+  els.wmDrop.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); els.wmDrop.classList.add("over"); });
+});
+["dragleave","drop"].forEach(function(ev){
+  els.wmDrop.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); els.wmDrop.classList.remove("over"); });
+});
+els.wmDrop.addEventListener("drop", function(e){
+  if(e.dataTransfer && e.dataTransfer.files[0]) loadWmFile(e.dataTransfer.files[0]);
+});
+
+els.clearBtn.addEventListener("click", clearAll);
+
+})();
+
+// Dark mode — must be global so onclick="toggleDark()" works
+function toggleDark(){
+  var html = document.documentElement;
+  var isDark = html.classList.toggle("dark");
+  document.getElementById("darkToggle").textContent = isDark ? "☀ نهاري" : "🌙 ليلي";
+  try{ localStorage.setItem("wmToolDark", isDark ? "1" : "0"); }catch(e){}
+}
+(function(){
+  try{
+    if(localStorage.getItem("wmToolDark")==="1"){
+      document.documentElement.classList.add("dark");
+      var btn = document.getElementById("darkToggle");
+      if(btn) btn.textContent = "☀ نهاري";
+    }
+  }catch(e){}
+})();
+</script>
+<style>
+  body{ -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; user-select:none; }
+  input, textarea, select { -webkit-user-select:text; -moz-user-select:text; user-select:text; }
+</style>
+<script>
+(function(){
+  document.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  document.addEventListener("keydown", function(e){
+    var k = e.key;
+    if (k === "F12") { e.preventDefault(); return false; }
+    if (e.ctrlKey && e.shiftKey && (k === "I" || k === "i" || k === "J" || k === "j" || k === "C" || k === "c")) { e.preventDefault(); return false; }
+    if (e.ctrlKey && (k === "U" || k === "u")) { e.preventDefault(); return false; }
+    if (e.metaKey && e.altKey && (k === "I" || k === "i" || k === "J" || k === "j")) { e.preventDefault(); return false; }
+  });
+  document.addEventListener("selectstart", function(e){
+    var tag = e.target.tagName;
+    if (tag !== "INPUT" && tag !== "TEXTAREA") e.preventDefault();
+  });
+  document.addEventListener("copy", function(e){
+    var tag = e.target.tagName;
+    if (tag !== "INPUT" && tag !== "TEXTAREA") e.preventDefault();
+  });
+  document.addEventListener("dragstart", function(e){ e.preventDefault(); });
+})();
+</script>
+</body>
+</html>
